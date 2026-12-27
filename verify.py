@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite checks for PROOF.md and OBSTRUCTION.md. Python >=3.8 and NumPy.
+"""Finite checks for the critical 4-state 2D Swendsen-Wang mixing proof. Python >=3.8 and NumPy.
 No web access, file output, sampling, or assumptions about large-L convergence.
 ES partition coefficients are checked with integers before evaluation at v=sqrt(q).
 Spectral checks are floating point.

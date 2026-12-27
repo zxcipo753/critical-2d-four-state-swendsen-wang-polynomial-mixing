@@ -32,6 +32,10 @@ The script requires Python 3.8 or later and NumPy. It runs offline without data 
 
 The [verifier](verify.py) enumerates pinned path laws, checks the restriction and exposure inequalities on a short path, and tests the block comparison on all 64 induced subgraphs of a three-by-two rectangle. On small graphs it compares the spin and bond spectra and heat-bath forms and computes worst-start total variation for the spin Swendsen–Wang chain. It also checks sample cuts and scale rounding, including every integer scale from 10,000 through 100,000.
 
-The script includes additional two- and three-colour tests and experiments with bond observables. Its four-state three-by-three torus test enumerates 262,144 bond configurations and iterates selected observables. The resulting ratios are relaxation-time lower bounds. No full transition matrix is diagonalized on that torus. The two filenames in the script's opening comment refer to the original proof notes and are not input files.
+The script includes additional two- and three-colour tests and experiments with bond observables. Its four-state three-by-three torus test enumerates 262,144 bond configurations and iterates selected observables. The resulting ratios are relaxation-time lower bounds. No full transition matrix is diagonalized on that torus.
 
 Partition coefficients use integer arithmetic. The variance budget includes rational checks. Spectra, matrix inequalities and probability comparisons use floating-point tolerances. The all-size argument is analytic and does not depend on the computations.
+
+## Lean 4 companion archive (partial formalization)
+
+Version `1.0.1` adds the Stage-1 Lean 4 companion archive `swendsen-wang-4color-lean4-v101.tar.gz`, verified across four independent kernel gates without custom axioms (153 audited root declarations; see `SCOPE.md` inside the archive for the exact boundary between formalized and analytic results).
