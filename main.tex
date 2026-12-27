@@ -1,0 +1,718 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.08in,top=1in,bottom=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tikz}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Polynomial Worst-Start Mixing Time for the Critical 4-State 2D Swendsen--Wang Dynamics on Square Tori and Free Squares},pdfauthor={Peiwei Wu and Qian Peng}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\mix}{t_{\mathrm{mix}}}
+\newcommand{\sw}{P_{\mathrm{SW}}}
+\newcommand{\site}{P_{\mathrm{site}}}
+\newcommand{\edge}{P_{\mathrm{edge}}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\gap}{gap}
+\DeclareMathOperator{\osc}{osc}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\setlength{\emergencystretch}{1.4em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\title{\LARGE Polynomial Worst-Start Mixing Time for the Critical\\
+4-State 2D Swendsen--Wang Dynamics on\\
+Square Tori and Free Squares}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 28, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove polynomial upper bounds on the inverse spectral gap and worst-start
+total variation mixing time of the critical four-state Swendsen--Wang dynamics
+on the square torus and the square with free boundary. The same bounds hold
+for the single-site Potts and single-edge random-cluster heat baths.
+The key estimate restricts an averaged conditional variance to the event
+that a dual circuit of closed bonds separates a block from its exterior. The
+cost is a sum of variances on smaller patches of the surrounding annulus.
+Exploration from outside then leaves a free domain. This allows every
+crossing used in the block comparison to stay a positive fraction of its
+scale away from the boundary of the comparison graph.
+\end{abstract}
+
+\section{Introduction}
+
+How many cluster updates suffice to erase the effect of an arbitrary
+initial spin configuration at criticality? On the two-dimensional torus,
+Gheissari and Lubetzky~\cite[Theorem~1]{GL} proved a polynomial bound
+on the inverse gap at three colours and a quasi-polynomial bound
+$n^{O(\log n)}$ at four. We obtain a polynomial bound at four colours
+for both periodic and free squares.
+
+Let $G=(V,E)$ be the nearest-neighbour graph on $(\mathbb Z/n\mathbb Z)^2$
+or on $\{1,\ldots,n\}^2$ with free sides, $n\ge3$. Write $N=|V|$ and $m=|E|$.
+We count each edge once in the zero-field Potts measure
+\[
+ \mu(\sigma)=Z^{-1}\exp\!\left(\beta_c\sum_{xy\in E}
+ \ind_{\{\sigma_x=\sigma_y\}}\right),\qquad \sigma\in\{1,2,3,4\}^{V}.
+\]
+Our critical parameters are
+\[
+ q=4,\qquad e^{\beta_c}=1+\sqrt{4}=3,\qquad p_c=1-e^{-\beta_c}=2/3.
+\]
+Write $p=p_c$. One step of $\sw$ opens each agreeing edge independently
+with probability $p$, closes all other edges, and assigns each open
+component an independent uniform colour~\cite{SW}. Uniform-site Potts Glauber dynamics $\site$ and the uniform-edge FK heat
+bath $\edge$ redraw, respectively, one uniformly chosen spin or one uniformly
+chosen bond from its conditional equilibrium distribution.
+The bond measure is the Fortuin--Kasteleyn (FK) law defined in
+Section~\ref{sec:fk}.
+
+For a kernel $P$ with stationary law $\pi$, put $\gap(P)=1-\lambda_2(P)$
+and
+\[
+ \mix(P)=\min\bigl\{t\ge0:\ \max_x\|P^t(x,\cdot)-\pi\|_{\rm TV}\le1/4\bigr\}.
+\]
+Time is discrete. A local step updates a single coordinate.
+
+\begin{theorem}\label{thm:main}
+At $q=4$ and $p=p_c$, there are absolute constants $C,c<\infty$ such
+that on both the square torus and the free square, each kernel
+$P\in\{\sw,\site,\edge\}$ satisfies
+\[
+ \max\{\gap(P)^{-1},\mix(P)\}\le C n^c .
+\]
+\end{theorem}
+
+The theorem improves the four-state bound in~\cite{GL} on these geometries.
+For the FK dynamics, Gheissari and Lubetzky~\cite{GLFK} also obtained
+quasi-polynomial mixing throughout $1<q\le4$ on the torus. Our argument uses
+the integer-colour representation. We do not treat arbitrary prescribed
+boundary colours or general real cluster weights. The exact dynamical
+critical exponent $z$ for Swendsen--Wang dynamics and possible logarithmic
+corrections remain open.
+
+\subsection*{Proof Overview}
+Two successive block updates can erase a disagreement if the pinned end
+is disconnected from the opposite end in a dominating bond configuration.
+A dual path gives this separation, but forcing its ends to reach two
+prescribed sides can cost a power of the scale. Repeating that
+loss at logarithmically many scales gives the extra logarithm in the exponent.
+We run the multiscale block comparison on variances averaged over the exterior spins. We require a
+dual circuit around the block and charge the variance lost by this restriction
+to small patches along the circuit. Exploring from outside, we retain only the set reached and its spins.
+The unvisited domain then has free boundary, even though conditioning
+on the detailed circuit could bias its law. We can now extend the comparison lattice past both ends of the
+desired cut. A dual path spanning the extended height disconnects the two end strips
+inside the original block. All crossings have room on every side, so the
+cost per scale is bounded. The product over scales is polynomial.
+
+\paragraph{Where the boundary enters.}
+In the rectangle recursion of~\cite[Theorem~3.1 and Corollary~3.2]{GL},
+a uniform lower bound $a_r$ on a crossing probability at scale $r$ leads
+to a bound of the form $(c_0a_r)^{-2\log_{3/2}r}$ on the inverse gap.
+At four colours the estimate used there is polynomially small. The
+distinction between reaching a boundary and crossing a rectangle in the
+bulk matters at this endpoint~\cite{DMT}. We use the buffered estimate
+of~\cite[Theorem~2.1]{DM} throughout. In particular we never assume
+a uniform lower bound for reaching the sides of the ambient box.
+
+\section{The joint law and the crossing input}\label{sec:fk}
+
+The Edwards--Sokal coupling~\cite{ES} assigns to $(\sigma,\omega)$ a mass
+proportional to
+\[
+ \prod_{e=xy\in E}
+ \left((1-p)\ind_{\{\omega_e=0\}}+
+ p\ind_{\{\omega_e=1\}}\ind_{\{\sigma_x=\sigma_y\}}\right).
+\]
+Summing over bonds gives $\mu$. Summing over spins gives the FK measure
+\[
+ \phi(\omega)\ \propto\ p^{|\omega|}(1-p)^{m-|\omega|}4^{k(\omega)},
+\]
+where $|\omega|$ counts open edges and $k$ counts components, including
+isolated vertices. A boundary partition identifies the vertices of each
+part before counting components. Conditioning on exterior bonds induces
+just such a partition by exterior connectivity, the spatial Markov property.
+
+Given all other bonds, the opening probability of $e$ is $p=2/3$ if its
+endpoints are already connected, and
+\[
+ \frac{p}{p+4(1-p)}=\frac13
+\]
+if they are disconnected. Thus adding edges or boundary identifications
+increases the law in stochastic order, as seen by coupling single-edge
+updates. The component count is supermodular by submodularity of graphic
+rank. Hence the FK weight is log-supermodular and the FKG inequality
+gives positive association, in particular for two decreasing events.
+
+\paragraph{Pinned spins.}
+When some spins are fixed, identify pins of like colour and let $\mathcal J$
+be the event that no open path joins unlike pins. The bond marginal is
+the FK law with these identifications conditioned on $\mathcal J$.
+Indeed, on $\mathcal J$ the number of identified pinned components equals
+the number of represented colours. Removing their colour factors divides
+all admissible weights by the same constant. Each remaining, unpinned
+component still has four colour choices.
+
+Association can fail after this conditioning. On a two-edge path with
+distinct endpoint colours the middle spin has weights $3,3,1,1$, listing
+the two pinned colours first. Either edge is open with probability
+$(3/8)(2/3)=1/4$, and both cannot open. Their covariance is $-1/16$.
+This is why we apply FKG to the law \emph{before} imposing $\mathcal J$.
+
+\paragraph{Buffered crossings.}
+A dual edge is traversable when its primal edge is closed. For a rectangle
+of bounded aspect ratio, suppose a lattice neighbourhood of width at least
+a fixed positive fraction of its longer side is present on all four sides.
+A dual crossing in a specified direction has probability at least $b>0$,
+uniformly in the scale and the boundary partition on the larger box.
+Here and below paths must use actual edges of the indicated rectangle.
+
+Indeed, at criticality the characteristic length in
+\cite[Theorem~2.1]{DM} is infinite. The upper bound away from one for a
+perpendicular open crossing gives the assertion by planar separation.
+One can first wire the larger box, which minimizes the probability of the
+decreasing event. The one-mesh offsets in planar duality can be absorbed
+by lengthening the target slightly in the crossing direction and narrowing
+it transversely within the buffer. Bounded sizes follow by closing finitely
+many edges. On a cylinder or torus we condition outside an embedded patch
+and use this planar statement in the patch.
+
+\section{Restricting a variance to a separation event}\label{sec:restrict}
+
+Fix a real spin function $f$ and use the original measure $\mu$ throughout.
+For a vertex set $A$ write
+\[
+ D_A=\E_\mu\Var_\mu(f\mid\sigma_{A^c}).
+\]
+These quantities increase with $A$ by total variance, and $D_V=\Var_\mu f$.
+We want to split $A$ under a free law. A closed cut around $A$ makes this
+possible, but even a cut of positive probability could occur only where
+the conditional variance vanishes. We first quantify the price of
+restricting to the cut.
+
+Sample the spins on $A^c$ from their marginal. Given them, draw two
+conditionally independent interiors, obtaining configurations $\sigma,\tau$.
+Generate common bonds $\eta$ on $G[A^c]$ by the Edwards--Sokal rule given
+the common exterior spins. Then
+\[
+ F=\frac{f(\sigma)-f(\tau)}{\sqrt{2}},\qquad \|F\|_2^2=D_A .
+\]
+
+\begin{lemma}[Restriction]\label{lem:restrict}
+For $1\le i\le k$, let $T_i\subset A^c$ have no neighbour in $A$ and let
+$H_i$ be a decreasing event on bonds internal to $T_i$. Deterministic
+closed edges may also be used. Suppose the FK law on edges meeting $T_i$,
+with any partition of its exterior neighbours and no colour restriction,
+gives $H_i$ probability at least $b\in(0,1]$. With $H=\bigcap_i H_i$,
+\begin{equation}\label{eq:restrict}
+ D_A\le (k+1)b^{-k}\left(\E[F^2\ind_H]+8\sum_{i=1}^k D_{T_i}\right).
+\end{equation}
+The patches may overlap.
+\end{lemma}
+
+\begin{proof}
+Fix $i$ and write $T=T_i$. Let $\cH$ record both spin configurations off
+$T$ and the common bonds not meeting $T$. The pair mass on compatible
+configurations is
+\[
+ \frac{\mu(\sigma)\mu(\tau)}{\mu_{A^c}(\sigma_{A^c})},
+\]
+where $\mu_{A^c}$ denotes the marginal. Every Gibbs factor involving $T$
+occurs twice in the numerator and once in the denominator, since the sum
+over spins in $A$ does not involve $T$. The recorded bond probabilities
+do not depend on spins in $T$. Thus, given $\cH$, the common spins in $T$
+have the ordinary single-copy Gibbs conditional law.
+
+Let $B=\bigcap_{j<i}H_j$. On fixing $\cH$, this is still a decreasing
+event of the remaining bonds. With $\phi_T$ the unrestricted local FK law
+identifying like pins, Section~\ref{sec:fk} gives
+\begin{align}
+ \Prb(B\cap H_i\mid\cH)
+ &=\frac{\phi_T(H_i\cap B\cap\mathcal J)}{\phi_T(\mathcal J)}
+ \ \ge\ \phi_T(H_i)\frac{\phi_T(B\cap\mathcal J)}{\phi_T(\mathcal J)}
+ \ \ge\ b\,\Prb(B\mid\cH).
+ \label{eq:fkg}
+\end{align}
+The first inequality uses association of $H_i$ and $B\cap\mathcal J$
+under $\phi_T$. No lower bound on $\phi_T(\mathcal J)$ is needed.
+
+Put $g=\E_\mu[f\mid\sigma_{T^c}]$ and
+$F_i=(g(\sigma)-g(\tau))/\sqrt2$. Then $F_i$ is $\cH$-measurable and
+$\|F-F_i\|_2\le\sqrt{2D_T}$ by the two marginals. Multiply
+\eqref{eq:fkg} by $F_i^2$, integrate and take square roots. Replacing
+$F_i$ by $F$ on each side costs at most $\sqrt{2D_T}$ each time, giving
+\[
+ \|\ind_B F\|_2
+ \le b^{-1/2}\bigl(\|\ind_{B\cap H_i}F\|_2+2\sqrt{2D_T}\bigr).
+\]
+Iterating bounds $\|F\|_2$ by $b^{-k/2}$ times the sum of
+$\|\ind_H F\|_2$ and the $k$ error terms. Cauchy--Schwarz gives
+\eqref{eq:restrict}.
+\end{proof}
+
+\subsection{What to retain from the exploration}
+
+Let $A\subseteq Q\subseteq V$ and use a single stationary spin--bond
+sample. In $G[A^c]$ let $W$ be the vertices reachable by open paths
+from $V\setminus Q$, including the seeds themselves. Put $U=V\setminus W$
+on every outcome. Let $S$ denote success, the event that $W$ misses
+every exterior neighbour of $A$. On $S$ we have $A\subseteq U\subseteq Q$.
+The same $W$ and $S$ can be read from the common exterior bonds of the pair.
+
+\begin{lemma}[Exposure and return to deterministic blocks]\label{lem:stop}
+Suppose $H\subseteq S$. On success, given $\cG=\sigma(W,\sigma_W)$,
+the interior law is the free Potts measure $\mu_U$ on $G[U]$, and
+\begin{equation}\label{eq:stop}
+ \E[F^2\ind_H]\le \E[\ind_S\Var(f\mid\cG)] .
+\end{equation}
+Suppose also that for fixed $B_1,B_2\subseteq Q$ and every successful
+interior, with the exterior spins held fixed,
+\begin{equation}\label{eq:blocks}
+ \Var_{\mu_U} f\le K\sum_{j=1}^2
+ \E_{\mu_U}\Var_{\mu_U}(f\mid\sigma_{U\setminus B_j}).
+\end{equation}
+Then the right side of \eqref{eq:stop} is at most $K(D_{B_1}+D_{B_2})$.
+\end{lemma}
+
+\begin{proof}
+For a successful value $W=w$, every vertex of $w$ must reach a seed
+inside $w$, and all edges leaving $w$ must be closed. These conditions
+suffice because there is no edge from $w$ to $A$. Each edge of the cut
+contributes the spin-independent factor $1-p$ to the joint mass.
+The remaining factors separate into those on $w$ and those on $U$,
+proving the free-law assertion even when $U$ is disconnected.
+
+Let $\cF$ record all exterior spins and all bonds in $G[A^c]$.
+Under the pair law, $\E[F^2\mid\cF]=\Var_\mu(f\mid\sigma_{A^c})$.
+This also equals $\Var(f\mid\cF)$ under the single-copy law, since
+the exterior bonds use only exterior spins. Enlarge $H$ to $S$ before
+discarding information. As $\cG\subseteq\cF$ and $S\in\cG$,
+\[
+ \E[F^2\ind_H]\le \E[\ind_S\Var(f\mid\cF)]
+ \le \E[\ind_S\Var(f\mid\cG)]
+\]
+by conditional total variance. Retaining all the prescribed crossings
+could have biased the law in $U$.
+
+For the return comparison, put
+$\cG_j=\cG\vee\sigma(\sigma_{U\setminus B_j})$ on success and failure
+alike. It contains every spin off $B_j$. After applying
+\eqref{eq:blocks} on success, the $j$th averaged term satisfies
+\[
+ \E[\ind_S\Var(f\mid\cG_j)]
+ \le \E\Var(f\mid\cG_j)\le D_{B_j}.
+\]
+This avoids any division by the probability of a particular domain.
+\end{proof}
+
+\section{Splitting a free domain}\label{sec:split}
+
+Let $Q$ be a rectangle of aspect ratio at most three. Either coordinate
+may be periodic. An interval coordinate has no edge joining its ends.
+In the splitting direction divide the columns as equally as possible into
+successive thirds $I,M,J$, or into cyclic quarters $I,M,J,M'$ when that
+direction is periodic. We use the strip names for their vertex sets.
+The blocks are
+\[
+ B_1=Q\setminus J,\qquad B_2=Q\setminus I.
+\]
+Their overlap leaves room for a cut between the two end strips, or for
+two cuts in the periodic case.
+
+\begin{lemma}[Free two-block inequality]\label{lem:split}
+For every induced subgraph on $U\subseteq Q$, the free Potts law
+satisfies \eqref{eq:blocks} with a common constant $K$. The split may
+use either coordinate.
+\end{lemma}
+
+The point of allowing holes and disconnected pieces in $U$ is that the
+exploration in Lemma~\ref{lem:stop} gives no control over their shapes.
+We first give the crossing construction used both here and in the
+recursion.
+
+\subsection{Joining buffered dual crossings}\label{sec:links}
+
+Write $r$ for the longer side in vertices. For $r\ge 10\,000$ put
+$h=\lfloor r/1000\rfloor$. Along an axis-parallel dual segment of
+integer length $d\ge h$, place nodes at both ends and subdivide into
+$\lfloor d/h\rfloor$ integer lengths as equally as possible. Each lies
+between $h$ and $2h$. On a circle identify the two endpoints.
+Require both dual crossings of the square of radius $h$ in the maximum
+norm about each node. For each consecutive pair require a crossing along
+their link in the bounding rectangle of their two squares.
+
+A link crossing traverses both end squares, so it meets a transverse
+crossing in each. The two node crossings intersect. Thus consecutive
+links join within their common node square, including at a turn.
+For a closed polygon we can join the last link back to the first.
+The resulting walk has the same winding as the polygon. Indeed, move
+each junction to its node within the square and straighten each portion
+inside its convex link rectangle. This homotopy stays in the union of
+the rectangles. For a circular strip, lift to the plane and join to a
+translate of the starting point by one period. The walk separates the
+two sides of the strip, as is also seen by decomposing it into simple
+cycles, at least one of which has nonzero winding.
+
+For each crossing take as its patch the bounding rectangle of the dual
+target enlarged by $2h$ on each side, rounded out to primal vertices.
+The sides have between $6h$ and $8h+2$ vertices. Every bond used is
+internal, with buffer at least $h$. Thus one constant $b>0$ from
+Section~\ref{sec:fk} works for all these events. A total segment length
+$O(r)$ with a bounded number of segments needs only a bounded number
+of crossings, since $r/h\le1100$.
+
+\subsection{Avoiding the opposite strip}
+
+In the FK graph on the full $Q$, wire all vertices of $J$ together and
+leave the rest of the boundary free, keeping any periodic edges. Let $C_J$
+be the set reached from $J$ by open edges. We claim that
+\begin{equation}\label{eq:avoid}
+ \Prb(C_J\cap I=\varnothing)\ge a
+\end{equation}
+for some absolute $a>0$. A connection using the wiring would also give a
+physical path from $J$ to $I$ by taking the part after the last wired jump.
+Each intervening strip has width at least
+$r/12-1$. Its middle therefore accommodates a transverse chain of
+crossings with all the buffers of Section~\ref{sec:links}.
+
+If the transverse coordinate is periodic, use a dual walk winding once
+around this coordinate in the strip. If it is an interval, extend the
+rectangle by $r$ rows at \emph{each} transverse end and extend the wired
+strip $J$ with it. In this larger FK graph consider the event that no
+physical open path \emph{inside the original $Q$} joins $J$ to $I$.
+It is decreasing in the original bonds, so its probability in the larger
+graph is a lower bound for the left side of \eqref{eq:avoid}. A transverse
+dual chain along the middle line extending $5h$ beyond both ends of $Q$
+implies this event. Its end squares lie wholly beyond the ends of $Q$.
+The extension permits an open bypass outside $Q$, which is irrelevant
+to the event under comparison.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.78cm,y=0.60cm,font=\small]
+\draw (0,0) rectangle (6,4);
+\draw[dashed] (0,0)--(0,-1.2)--(6,-1.2)--(6,0)
+ (0,4)--(0,5.2)--(6,5.2)--(6,4);
+\draw (2,0)--(2,4) (4,0)--(4,4);
+\draw[dashed] (4,0)--(4,-1.2) (4,4)--(4,5.2);
+\draw[very thick] (3,-.8)--(3,.3)--(2.78,.3)--(2.78,1.3)--(3.18,1.3)
+ --(3.18,2.5)--(2.92,2.5)--(2.92,3.5)--(3.12,3.5)--(3.12,4.8);
+\node at (1,2) {$I$}; \node at (2.42,2) {$M$}; \node at (5,2) {$J$};
+\node[below] at (3,-1.35) {Interval split};
+\begin{scope}[xshift=6.3cm]
+\draw (0,0) rectangle (6,4);
+\foreach \x in {1.5,3,4.5} {\draw (\x,0)--(\x,4);}
+\foreach \x in {2.25,5.25} {
+\draw[very thick] (\x,0)--++(0,1)--++(.16,0)--++(0,1.45)
+ --++(-.32,0)--++(0,1)--++(.16,0)--(\x,4);}
+\node at (.75,2) {$I$}; \node at (3.75,2) {$J$};
+\node[above] at (2.25,4.2) {$M$}; \node[above] at (5.25,4.2) {$M'$};
+\draw[->] (-.55,2)--(-.05,2); \draw[->] (6.05,2)--(6.55,2);
+\node[below] at (3,-1.35) {Periodic split};
+\end{scope}
+\end{tikzpicture}
+\caption{Dual cuts (heavy lines) for the avoidance estimate. Left, the
+dashed rows serve only to estimate the probability of a cut in the solid
+rectangle. Right, opposite sides are identified in both directions.
+Each route from $J$ to $I$ meets one of the two winding cuts.}
+\label{fig:cuts}
+\end{figure}
+
+For a periodic splitting coordinate impose the cuts in both $M$ and $M'$
+as in Figure~\ref{fig:cuts}. All the requirements are decreasing under
+one unrestricted FK measure. Their individual probabilities are bounded
+below by $b$, so positive association proves \eqref{eq:avoid}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:split}]
+Consider the first block update on $U$, given two arbitrary assignments
+of pins on $U\cap J$. We couple the two pinned bond laws below the wired
+law on $Q$ just used in \eqref{eq:avoid}. Explore $C_J$ in the
+\emph{original} rectangle. Starting with $J$, query an untested edge
+incident to the reached set and add its other endpoint if the edge opens.
+Stop when no such edge remains.
+
+At each query draw one fresh uniform random variable. In every sample
+containing the edge, compare it with the conditional opening probability
+given that sample's own answers.
+
+To justify the ordering, in each sample contract previously opened edges
+and delete closed ones. In a pinned sample there remains a decreasing
+compatibility restriction. Dropping it can only increase an opening
+probability by FKG. The dominating graph contains all remaining smaller
+edges and identifies at least the pairs identified in each smaller sample,
+since it wires all of $J$ and every smaller open answer is also open
+above. Monotonicity now gives the required ordering inductively.
+
+The adaptive query order preserves the marginals. For a test function
+of any one sample, compute its conditional mean under its own law given
+its recorded answers. This quantity is a martingale for the joint history.
+At a query in that sample the fresh uniform gives exactly its prescribed
+conditional probability, and at a skipped query the quantity is unchanged.
+The stopping time is bounded by the number of edges. Completing each
+sample from its conditional law at that time therefore gives its original
+law.
+
+No edge wholly outside $C_J$ was tested. All edges across its boundary
+are closed in both smaller samples, and $U\setminus C_J$ has no pins.
+Thus both completion laws have the same free factor on $U\setminus C_J$,
+which we draw identically, including component colours. On avoidance this
+couples the spins throughout $U\cap I$. A subsequent update of $U\cap B_2$
+then couples the entire configuration.
+
+Let $P_j$ be the conditional expectation projection for block $j$ and
+$P_*=(P_1+P_2)/2$. The order just used occurs with probability $1/4$ in
+two steps. Hence, writing $\osc f=\max f-\min f$,
+\[
+ \osc(P_*^2 f)\le(1-a/4)\osc f .
+\]
+For each nonconstant eigenfunction this yields $\lambda^2\le1-a/4$,
+so $\gap(P_*)\ge a/8$. Its Dirichlet form is half the sum in
+\eqref{eq:blocks}, giving $K=4/a$. For bounded $r$ there are only
+finitely many shapes and splits. Positivity and coverage by the blocks
+give irreducibility on each nontrivial state space, so increasing $K$
+handles all of them.
+\end{proof}
+
+\section{From the annulus to single sites}\label{sec:recur}
+
+\begin{proposition}\label{prop:variance}
+There is a coefficient $A_n\le C n^{c}$, uniform in the two geometries,
+such that every real spin function satisfies
+\begin{equation}\label{eq:variance}
+ \Var_\mu f\le A_n\sum_{v\in V}D_{\{v\}} .
+\end{equation}
+\end{proposition}
+
+We keep track of ambient rectangles even when the free square clips
+them. All sets in a variance or an exploration are intersected with $V$.
+Missing edges are treated as closed and empty sets have zero variance.
+On the torus a proper interval is read in an unwrapped chart. The scales
+below ensure that such charts have no unintended edges between their
+ends.
+
+\subsection{A single ordinary split}
+
+Let $A$ have ambient side lengths $r\ge t\ge r/2$, both nonperiodic,
+with $r\ge10\,000$. On the torus require $r\le0.85n$. Using
+$h=\lfloor r/1000\rfloor$, enlarge $A$ by $20h$ on each side to form $Q$.
+Move the four sides of the dual outline of $A$ (half a mesh from its
+vertices) out by $10h$. Apply Section~\ref{sec:links} to the resulting
+dual rectangle. Call the crossing events $H_i$ and their patches $T_i$.
+
+Each patch lies within $3h+1$ of the corresponding segment in the maximum
+norm. Thus it lies in $Q$ and has no neighbour in $A$. On the torus the
+longest enlarged side is at most $1.04(0.85)n<n$. The dual walk winds
+once around $A$ and all its neighbours and stays inside $Q$. A primal
+path from any such neighbour to $Q^c$ must cross the walk and therefore
+cannot be open. This reasoning also holds at a clipped free corner,
+where the walk may use deterministic closed edges. Hence
+$H=\bigcap_i H_i\subseteq S$ in Lemma~\ref{lem:stop}.
+
+To check Lemma~\ref{lem:restrict} at a clipped patch, restore its missing
+vertices and bonds and wire all exterior neighbours of the full patch.
+Every actual exterior neighbour of the clipped patch lies outside the
+ambient patch. Consequently this operation adds edges and dominates any
+partition imposed on the actual exterior neighbours. Extending the
+clipped sample by zeros on missing edges, we obtain a lower bound $b$
+for the decreasing crossing event from the full buffered patch. A wholly
+missing patch contributes a sure event. This also explains why a clipped
+patch need not have a bounded aspect ratio after intersection.
+
+The dual perimeter is $2(r+t)+80h\le4.08r$. Counting two requirements
+per node and one per outgoing link gives
+$k\le3(4r+80h)/h<40\,000$. Split $Q$ along the longer direction of $A$.
+Apply Lemma~\ref{lem:restrict}, then Lemma~\ref{lem:stop} with the free
+inequality of Lemma~\ref{lem:split}. We obtain the deterministic recursion
+\begin{equation}\label{eq:recur}
+ D_A\le C_0\left(D_{B_1}+D_{B_2}+\sum_{i=1}^kD_{T_i}\right),
+ \qquad C_0=40\,001\,b^{-40\,000}\max\{8,K\}.
+\end{equation}
+Every term refers to the same full-volume spin measure. In particular
+no boundary condition sampled in one split is passed to the next.
+
+\subsection{Contraction in two levels}
+
+The children $B_j$ have one side $y=t+40h$ and the other side $x$
+within one unit of $2(r+40h)/3$. Thus
+\[
+ 0.66r\le x\le0.70r,\qquad 0.50r\le y\le1.04r.
+\]
+Their aspect ratios are at most two. A patch child also has aspect ratio
+at most two and longer side at most $8h+2<0.01r$. It is essential here
+to measure the ambient sides, even for clipped children.
+
+The longer side can grow in one split. If it exceeds $0.70r$, it must
+be $y$ and is split next. The resulting main sides are at most
+\[
+ 0.70(1.04)r=0.728r,\qquad
+ 0.70r+0.04(1.04)r=0.7416r .
+\]
+If both sides were at most $0.70r$, the next longer side is at most
+$1.04(0.70)r$. Branches using a patch in either step satisfy the same
+upper bound $3r/4$ after two levels. We stop earlier if the size drops
+below the cutoff. On the torus start each pair of levels with sides at
+most $0.80n$. The intermediate bound $1.04(0.80)n=0.832n$ respects the
+chart restriction, and the two-level contraction restores the starting
+bound.
+
+\subsection{Starting the recursion}
+
+For the free square take $A=V$ in the ordinary split. The exterior seed
+set is empty, so success is automatic. On the torus first apply
+Lemma~\ref{lem:split} to $U=Q=V$, splitting the first periodic coordinate.
+This bounds $D_V$ by $K$ times the sum of the variances of two cylinders
+of widths within one unit of $3n/4$ and height $n$.
+
+For each such cylinder $A$, take $r=n$ and enlarge only the first
+coordinate by $20h$ at each end. In place of the dual rectangle use two
+dual circles, one $10h$ beyond each end, running around the second
+coordinate. Their combined length $2n$ fits the same crossing budget.
+Their winding walks block both routes from neighbours of $A$ to $Q^c$.
+All patches are ordinary rectangles in local charts. The proof of
+\eqref{eq:recur} now applies with a periodic split of $Q$ in the
+\emph{second} coordinate. The main children have widths at most
+$3n/4+1+40h$ and heights at most $3n/4+1$. Both are below $0.80n$,
+and their ratios lie between $1/2$ and $2$. This gives the required
+ordinary starting rectangles.
+
+\begin{proof}[Proof of Proposition~\ref{prop:variance}]
+For a terminal set $A$, condition on its exterior spins. Up to relabelling
+there are finitely many induced graphs and neighbour colourings at these
+bounded sizes. Every assignment on $A$ has positive probability and
+single-site changes connect them all. The corresponding finite Poincar\'e
+inequalities, averaged over the exterior, give a common bound
+\[
+ D_A\le C_1\sum_{v\in A} D_{\{v\}} .
+\]
+This argument includes initial graphs below the cutoff.
+
+Let $M=40\,002\max\{1,C_0,K\}$. At each level the sum of coefficients
+increases by at most a factor $M$, counting a stopped branch unchanged.
+The two initial torus steps and the contraction just proved give depth
+at most $4+2\lceil\log_{4/3} n\rceil$. Bounding each terminal sum by the
+sum over $V$ proves \eqref{eq:variance} with
+$A_n=C_1 M^{4+2\lceil\log_{4/3} n\rceil}$. This is polynomial because
+$M$ is independent of $n$.
+\end{proof}
+
+\section{Comparison of the three dynamics}\label{sec:comparison}
+
+For a reversible kernel $P$ write $\cE_P(f,f)=\langle f,(1-P)f\rangle_\pi$.
+The gap is the infimum of $\cE_P(f,f)/\Var_\pi f$ over nonconstant $f$.
+We keep the discrete-time factors in the comparisons.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The uniform-site form is $N^{-1}\sum_v D_{\{v\}}$. Hence
+$\gap(\site)^{-1}\le N A_n$ by Proposition~\ref{prop:variance}.
+
+Let $T:L^2(\mu)\to L^2(\phi)$ send $f$ to $\E[f(\sigma)\mid\omega]$
+under the joint law. Its adjoint conditions bond functions on spins.
+Thus $\sw=T^*T$, and
+\[
+ \cE_{\sw}(f,f)=\E\Var(f(\sigma)\mid\omega).
+\]
+Condition further on all spins except at $v$. If $v$ is isolated in
+$\omega$, its colour is uniform, and otherwise its colour is determined.
+Given the other spins, isolation has probability at least $(1-p)^4$,
+as is seen by first fixing the whole spin configuration. For any law
+$\nu$ on four colours and any function $u$ of that colour, taking the
+uniform mean as a trial constant gives
+$\Var_\nu u\le4\Var_{\rm unif}u$. Applying this at each fixed exterior
+and then averaging yields
+\[
+ \cE_{\sw}(f,f)\ge\frac{(1-p)^4}{4}D_{\{v\}}
+ =\frac{1}{324}D_{\{v\}} .
+\]
+Averaging over $v$ and using \eqref{eq:variance} gives
+$\gap(\sw)^{-1}\le324N A_n$.
+
+On bonds let $R=TT^*$. It has the same nonzero spectrum as $\sw$,
+so their gaps agree. Given spins the bonds are independent, with
+disagreeing edges fixed closed. Tensorization for this product law and
+then removal of spin conditioning give, for every bond function $u$,
+\begin{align*}
+ \cE_R(u,u)
+ &=\E\Var(u\mid\sigma)
+ \le\sum_{e\in E}\E\Var(u\mid\sigma,\omega_{-e})\\
+ &\le\sum_{e\in E}\E\Var(u\mid\omega_{-e})
+ =m\,\cE_{\edge}(u,u),
+\end{align*}
+where $\omega_{-e}$ records all bonds except $e$. Consequently
+$\gap(\edge)^{-1}\le324mN A_n$.
+
+The local heat baths are averages of orthogonal projections and
+$\sw=T^*T$, so all three kernels are positive semidefinite. The local
+updates have full conditional support, and a cluster step can close all
+bonds and recolour arbitrarily. Thus each chain is irreducible. For
+either stationary law $\pi$,
+\[
+ \pi_{\min}\ge4^{-N}3^{-m}.
+\]
+Indeed the spin partition function is at most $4^N3^m$, while in the
+Bernoulli normalization the FK partition function is at most $4^N$ and
+each unnormalized bond mass is at least $3^{-m}$.
+
+Finally, the centred density from a point mass at $x$ has $L^2(\pi)$
+norm at most $\pi(x)^{-1/2}$. Spectral contraction and Cauchy--Schwarz
+bound the distance at time $t$ by
+$\tfrac12\pi(x)^{-1/2}\exp(-t\gap(P))$. In particular
+\[
+ \mix(P)\le\left\lceil\gap(P)^{-1}
+ \left(\log 2+\frac{N\log4+m\log3}{2}\right)\right\rceil .
+\]
+Since $N=n^2$ and $m\le2n^2$, this proves the worst-start bounds.
+\end{proof}
+
+\paragraph{Finite checks.}
+The accompanying script tests the restriction and exposure inequalities
+as quadratic forms on a four-vertex path. It checks the two-block
+estimate on all $64$ induced subgraphs of a $3\times2$ rectangle and
+compares transition matrices on small graphs. Partition coefficients
+are checked with integers, while spectral and total variation calculations
+use floating point. These tests illustrate finite instances. The crossing
+input and the uniform bounds in the proof are analytic.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+\bibitem{DM}
+H.~Duminil-Copin and I.~Manolescu.
+\doi{10.1017/fmp.2022.16}{Planar random-cluster model: scaling relations}.
+\emph{Forum Math. Pi} \textbf{10} (2022), e23.
+
+\bibitem{DMT}
+H.~Duminil-Copin, I.~Manolescu and V.~Tassion.
+\doi{10.1007/s00440-021-01060-6}{Planar random-cluster model: fractal properties of the critical phase}.
+\emph{Probab. Theory Related Fields} \textbf{181} (2021), nos.~1--3, 401--449.
+
+\bibitem{ES}
+R.~G. Edwards and A.~D. Sokal.
+\doi{10.1103/PhysRevD.38.2009}{Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm}.
+\emph{Phys. Rev. D} \textbf{38} (1988), no.~6, 2009--2012.
+
+\bibitem{GL}
+R.~Gheissari and E.~Lubetzky.
+\doi{10.1002/cpa.21718}{Mixing times of critical two-dimensional Potts models}.
+\emph{Comm. Pure Appl. Math.} \textbf{71} (2018), no.~5, 994--1046. Numbering as in \href{https://arxiv.org/abs/1607.02182}{arXiv:1607.02182}.
+
+\bibitem{GLFK}
+R.~Gheissari and E.~Lubetzky.
+\doi{10.1002/rsa.20868}{Quasi-polynomial mixing of critical two-dimensional random cluster models}.
+\emph{Random Structures Algorithms} \textbf{56} (2020), no.~2, 517--556.
+
+\bibitem{SW}
+R.~H. Swendsen and J.-S. Wang.
+\doi{10.1103/PhysRevLett.58.86}{Nonuniversal critical dynamics in Monte Carlo simulations}.
+\emph{Phys. Rev. Lett.} \textbf{58} (1987), no.~2, 86--88.
+\end{thebibliography}
+\end{document}

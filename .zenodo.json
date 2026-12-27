@@ -1,0 +1,41 @@
+{
+  "title": "Polynomial Worst-Start Mixing Time for the Critical 4-State 2D Swendsen–Wang Dynamics on Square Tori and Free Squares",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "type": "ContactPerson",
+      "orcid": "0009-0009-2486-2485",
+      "email": "qianpeng@student.unimelb.edu.au"
+    }
+  ],
+  "description": "We prove polynomial upper bounds in the side length for the inverse spectral gap and worst-start total variation mixing time of the critical four-state Swendsen–Wang dynamics on square tori and square boxes with free boundary. The same bounds hold for uniform-site Potts Glauber dynamics and uniform-edge random-cluster heat bath at the critical bond probability 2/3. An averaged conditional variance estimate bounds the cost of requiring a separating circuit by local variances in a surrounding annulus. Exploration from the exterior leaves a free domain, where buffered crossing estimates give a two-block comparison uniform in the scale and the shape of the domain. This improves the quasi-polynomial bound at four colours and leaves the exact dynamical critical exponent open.",
+  "keywords": [
+    "Swendsen–Wang dynamics",
+    "four-state Potts model",
+    "random-cluster model",
+    "critical mixing time",
+    "spectral gap",
+    "block dynamics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/critical-2d-four-state-swendsen-wang-polynomial-mixing",
+      "scheme": "url",
+      "relation": "isSupplementTo"
+    }
+  ]
+}
