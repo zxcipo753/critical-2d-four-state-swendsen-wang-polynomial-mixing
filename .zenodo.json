@@ -2,7 +2,7 @@
   "title": "Polynomial Worst-Start Mixing Time for the Critical 4-State 2D Swendsen–Wang Dynamics on Square Tori and Free Squares",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -22,7 +22,7 @@
       "email": "qianpeng@student.unimelb.edu.au"
     }
   ],
-  "description": "We prove polynomial upper bounds in the side length for the inverse spectral gap and worst-start total variation mixing time of the critical four-state Swendsen–Wang dynamics on square tori and square boxes with free boundary. The same bounds hold for uniform-site Potts Glauber dynamics and uniform-edge random-cluster heat bath at the critical bond probability 2/3. An averaged conditional variance estimate bounds the cost of requiring a separating circuit by local variances in a surrounding annulus. Exploration from the exterior leaves a free domain, where buffered crossing estimates give a two-block comparison uniform in the scale and the shape of the domain. This improves the quasi-polynomial bound at four colours and leaves the exact dynamical critical exponent open.<p>Version 1.0.1 adds a partial Stage-1 Lean 4 companion archive (<code>swendsen-wang-4color-lean4-v101.tar.gz</code>, 153 audited root declarations checked across four independent kernel gates without custom axioms; see <code>SCOPE.md</code> inside the archive for the exact formalized vs. analytic boundary).</p>",
+  "description": "<p>We prove polynomial inverse spectral gap and polynomial worst-start total variation mixing time for the critical four-state Swendsen–Wang dynamics, single-site Potts heat bath and single-edge random-cluster heat bath on square tori and free squares. An averaged variance estimate allows us to impose a separating circuit and then work in a free domain.</p><p>The expanded source also treats random-cluster heat bath and Chayes–Machta dynamics for each fixed real 1 ≤ q ≤ 4, uniformly on subgraphs with at least one edge and positive edge parameters at or below criticality. A comparison of unnormalized least squares errors controls the effect of exterior connections.</p><p>The original release date is December 28, 2026. Versions 1.0.0 and 1.0.1 contain the same four-state manuscript. Theorem 2 and Proposition 6.1 belong to the unreleased source expansion of December 30, 2026. The partial formalization distributed with version 1.0.1 applies only to that earlier manuscript.</p>",
   "keywords": [
     "Swendsen–Wang dynamics",
     "four-state Potts model",
@@ -30,7 +30,7 @@
     "critical mixing time",
     "spectral gap",
     "block dynamics",
-    "Lean 4"
+    "Chayes–Machta dynamics"
   ],
   "related_identifiers": [
     {

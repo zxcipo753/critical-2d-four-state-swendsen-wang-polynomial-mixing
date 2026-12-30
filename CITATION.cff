@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying preprint using the preferred citation below."
+message: "This source revision is unreleased. The date records the first release of the manuscript. Please cite the version used."
 type: software
 title: "Polynomial Worst-Start Mixing Time for the Critical 4-State 2D Swendsen–Wang Dynamics on Square Tori and Free Squares"
-version: "1.0.1"
+version: "1.1.0"
 date-released: "2026-12-28"
 repository-code: "https://github.com/zxcipo753/critical-2d-four-state-swendsen-wang-polynomial-mixing"
 authors:
@@ -31,6 +31,6 @@ preferred-citation:
       email: qianpeng@student.unimelb.edu.au
   year: 2026
   month: 12
-  version: "1.0.1"
+  version: "1.1.0-dev"
   url: "https://github.com/zxcipo753/critical-2d-four-state-swendsen-wang-polynomial-mixing"
-  notes: "Preprint"
+  notes: "Unpublished expansion. The original four-state manuscript is archived as doi:10.5281/zenodo.25696770."

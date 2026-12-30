@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite checks for the critical 4-state 2D Swendsen-Wang mixing proof. Python >=3.8 and NumPy.
+"""Finite checks for the Potts and random-cluster mixing bounds. Python >=3.8 and NumPy.
 No web access, file output, sampling, or assumptions about large-L convergence.
 ES partition coefficients are checked with integers before evaluation at v=sqrt(q).
 Spectral checks are floating point.
@@ -80,8 +80,16 @@ def chain(q,E,n):
     D=np.diag(pi)-pi[:,None]*P
     Dfk=np.diag(rho)-rho[:,None]*Q
     for x in range(n):
-        psd(D-(1-p)**4/q*form(pi,S,[x]))
-    psd(sum(form(rho,B,[j]) for j in range(len(E)))-Dfk)
+        psd(D-(1-p)**4*form(pi,S,[x]))
+    local=sum(form(rho,B,[j]) for j in range(len(E)))
+    psd(local-Dfk)
+    psd(Dfk-local/(q*len(E)))
+    # The star estimate summed over independent colour classes, for all
+    # bond functions. The small graphs in chain() are bipartite.
+    degree=max(sum(i in e for e in E) for i in range(n))
+    eps=(1-p)**degree
+    smooth=sum(K.T@form(pi,S,[x])@K for x in range(n))
+    psd(2*(1/eps-1)*Dfk-smooth)
     c=B.T@(rho[:,None]*B)-np.outer(rho@B,rho@B)
     d=p*(1-p)*(pi@Y)
     close(B.T@Dfk@B,np.diag(d))
@@ -111,8 +119,7 @@ def collars(q):
     S=digits(5,q);p=critical(q)
     pi=(1+math.sqrt(q))**sum((S[:,i]==S[:,j]).astype(int) for i,j in E)
     pi/=pi.sum()
-    # For matrices, compress by colour permutation by checking instead on
-    # a complete smaller path below. Here check the full laws and all atoms.
+    # Matrix tests use a shorter path. Here check the full laws and all atoms.
     joint=defaultdict(lambda:defaultdict(float))
     outside=defaultdict(list)
     for i,s in enumerate(S):
@@ -163,7 +170,7 @@ def full_variance(q):
     D=form(pi,S,[0]);T=form(pi,S,[2,3])
     H=(1-p*(S[:,2]==S[:,3]))[:,None]*D
     b=1-p
-    psd(2/b*(H+8*T)-D)
+    psd(2/b*(H+T)-D)
     exposed=np.zeros_like(D);combined=np.zeros_like(D)
     for w,prob in [([3],1-p*(S[:,2]==S[:,3])),
              ([2,3],p*(S[:,2]==S[:,3])*(1-p*(S[:,1]==S[:,2])))]:
@@ -174,8 +181,86 @@ def full_variance(q):
         exposed[ix]+=form(m[ids],S[ids],U)
         for B in ([0,1],[1,2]):
             combined[ix]+=form(m[ids],S[ids],set(U)&set(B))
-    psd(exposed-H);psd(4/(1-p)*(combined)-exposed)
+    psd(exposed-H);psd(1/(1-p)*combined-exposed)
     psd(form(pi,S,[0,1])+form(pi,S,[1,2])-combined)
+
+def activation():
+    # Construct the activation kernel itself on an inhomogeneous square.
+    from fractions import Fraction as R
+    E=grid(2,2); m=len(E); masks=range(1<<m)
+    B=digits(m,2)
+    p=[R(1,23),R(1,3),R(35,36),R(3,5)]
+    for q in [R(1),R(5,2),R(4)]:
+        weights=[]; P=[]
+        for i in masks:
+            c=labels(4,E,i)
+            clusters=sorted(set(c)); k=len(clusters)
+            weights.append(q**k*math.prod(p[j] if i>>j&1 else 1-p[j] for j in range(m)))
+            row=[R(0)]*(1<<m)
+            for flags in product([0,1],repeat=k):
+                active=dict(zip(clusters,flags))
+                a=sum(flags)
+                mass=(1/q)**a*(1-1/q)**(k-a)
+                state={i:mass}
+                for j,(v,w) in enumerate(E):
+                    if not (active[c[v]] and active[c[w]]):continue
+                    new=defaultdict(R)
+                    for x,r in state.items():
+                        new[x&~(1<<j)]+=r*(1-p[j])
+                        new[x|(1<<j)]+=r*p[j]
+                    state=new
+                for x,r in state.items():row[x]+=r
+            assert sum(row)==1
+            P.append(row)
+        for i,j in product(masks,repeat=2):
+            assert weights[i]*P[i][j]==weights[j]*P[j][i]
+        pi=np.array([float(v/sum(weights)) for v in weights])
+        K=pi[:,None]*np.array(P,float)
+        D=np.diag(pi)-K
+        local=sum(form(pi,B,[j]) for j in range(m))
+        psd(K);psd(D-local/(float(q)**2*m));psd(local-D)
+    print("CM redraw: exact balance and numerical form comparisons at q=1, 5/2, 4")
+
+def bond_restriction():
+    # Two 2x2 squares, separated by one column. All four edges of
+    # each square vary. In the intervening column we fix all five
+    # remaining bonds, so that a path through T can wire vertices of A.
+    from fractions import Fraction as R
+    q=R(5,2)
+    E=grid(5,2)
+    A=[e for e in E if max(v%5 for v in e)<2]
+    T=[e for e in E if min(v%5 for v in e)>2]
+    Z=[e for e in E if e not in A+T]
+    assert (len(A),len(T),len(Z))==(4,4,5)
+    # Unnormalised Bernoulli masses, p_e in {1/4, 1/3, 1/2, 3/5}.
+    def weight(edges,i,wire=()):
+        odds=[R(1,3),R(1,2),R(1),R(3,2)]
+        return q**len(set(labels(10,edges,i,wire)))*math.prod(
+            odds[E.index(e)%4] for j,e in enumerate(edges) if i>>j&1)
+    psi=[weight(T,t,(3,8)) for t in range(16)]
+    H=[(t&3)!=3 for t in range(16)]
+    b=sum(v for v,h in zip(psi,H) if h)/sum(psi)
+    assert 0<b<1
+    strict=False
+    for z in range(32):
+        w=[[weight(A+T+Z,x+16*t+256*z) for x in range(16)] for t in range(16)]
+        # Conditional least-squares error for an observable ignoring T.
+        g=[(3*x+z)%7-2*(x%2) for x in range(16)]
+        W=[]
+        for row in w:
+            avg=sum(v*y for v,y in zip(row,g))/sum(row)
+            W.append(sum(v*(y-avg)**2 for v,y in zip(row,g)))
+        for t,j in product(range(16),range(4)):
+            u=t|(1<<j)
+            assert all(v*psi[u]>=a*psi[t] for v,a in zip(w[t],w[u]))
+            assert W[t]*psi[u]>=W[u]*psi[t]
+            strict |= W[t]*psi[u]>W[u]*psi[t]
+        for mask in range(16):
+            # Prefix can have edges in common with H.
+            ids=[t for t in range(16) if not (t&mask)]
+            assert sum(W[t] for t in ids if H[t])>=b*sum(W[t] for t in ids)
+    assert strict
+    print("q=5/2 exact FK restriction: 32 exteriors, 16 prefixes each, wired bound",b)
 
 def pin_test(q):
     # Incompatible pins at opposite ends of a path. Enumerate every
@@ -246,7 +331,7 @@ def split_test(q):
         s=np.linalg.svd(D,compute_uv=False)
         close(s[0],1)
         gap=min(gap,(1-(s[1] if len(s)>1 else 0))/2)
-    assert prob<=worst+tol and gap>=prob/8-tol
+    assert prob<=worst+tol and gap>=prob/2-tol
     print("q=%d 64 shapes: FK avoidance %.8f, min overlap %.8f, gap >= %.8f"%(q,prob,worst,gap))
 
 def delta(q):
@@ -316,6 +401,17 @@ def projection(q,w,h,torus=False):
     k=np.empty(len(table),int)
     for key,i in table.items(): k[i]=len(set(key))
     kc=k[ids];cnt=B.sum(1)
+    if torus:
+        # Index faces by their lower left vertices. Each dual edge
+        # corresponds to the absence of its perpendicular primal edge.
+        dual=np.zeros(len(B),dtype=np.int64)
+        for i in range(n):
+            y,x=divmod(i,w)
+            j=2*(((y-1)%h)*w+x)+1
+            l=2*(y*w+(x-1)%w)
+            dual+=(1-B[:,2*i].astype(np.int64))<<j
+            dual+=(1-B[:,2*i+1].astype(np.int64))<<l
+        assert set(cnt-n+kc-kc[dual]+1)=={0,1,2}
     np.add.at(Z,cnt,q**kc)
     S=digits(n,q)
     hist=np.bincount(sum((S[:,x]==S[:,y]).astype(int) for x,y in E),minlength=m+1)
@@ -458,15 +554,14 @@ def concentric(q):
         sd=math.sqrt(prob@((S-prob@S)**2))
         assert (plus-minus)@S<=sd*(P**(-.5)+D**(-.5))+tol
         assert (wired-free)@S>0
-    # Toy model of the recursion budget: the conditional norm loss uses
-    # sqrt(b), then squaring costs b**(-k) and 8 times each local variance.
+    # Toy recursion with z=sqrt(b) and t=sqrt(patch cost).
     from fractions import Fraction as F
     for k in range(1,9):
         for z in [F(1,2),F(2,3),F(1,1)]:
             e=[F(2+i,7) for i in range(k)]
             x=F(3,7)
-            for t in e:x=(x+2*t)/z
-            assert x*x<=(k+1)*(F(3,7)**2+4*sum(t*t for t in e))/z**(2*k)
+            for t in e:x=(x+t)/z
+            assert x*x<=(k+1)*(F(3,7)**2+sum(t*t for t in e))/z**(2*k)
     print("q=%d nested-ring laws and rational variance budget checked"%q)
 
 def sizes():
@@ -477,7 +572,7 @@ def sizes():
         assert 1000*h<=n<=1100*h
         assert 3*(4*n+80*h)//h<40000
         assert 8*h+2<n//100 and 2*(6*h)>=8*h+2
-        assert n//12-1>8*h+2
+        assert n//12-3>8*h+2
         assert 100*(n+40*h)<=104*n
         assert 100*(3*n//4+1+40*h)<=80*n
         for s in [n,(n+1)//2,7*n//10,7*n//10+1]:
@@ -542,7 +637,7 @@ def main():
             r=L//16
             assert 2*r+r//4+1<4*r and 2*(4*r+r//4+1)<L
             close((2*L)**2*(2*L)**(-2*iota)/(L**2*L**(-2*iota)),2**(2-2*iota))
-    sizes();geometry()
+    activation();bond_restriction();sizes();geometry()
     print("PASS. Finite tests only. RSW, critical powers and all-size deductions are not numerical conclusions.")
 
 if __name__=='__main__':
